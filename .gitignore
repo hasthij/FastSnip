@@ -3,3 +3,5 @@ core/target/
 app/**/bin/
 app/**/obj/
 out/
+# Claude context (local only)
+/CLAUDECONTEXT/

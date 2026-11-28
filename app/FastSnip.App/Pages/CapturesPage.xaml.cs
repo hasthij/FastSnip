@@ -48,10 +48,16 @@ public sealed partial class CapturesPage : Page
 
     private readonly Dictionary<string, CaptureItem> _known = new();
 
-    private void Reload()
+    private int _reloadId;
+
+    private async void Reload()
     {
+        // Disk scan runs off the UI thread so the window paints first; the newest request wins.
+        var id = ++_reloadId;
+        var settings = App.Settings;
+        var fresh = await Task.Run(() => Captures.List(settings));
+        if (id != _reloadId) return;
         // Keep items (and their loaded previews) that are still there.
-        var fresh = Captures.List(App.Settings);
         _all = fresh.Select(i => _known.TryGetValue(i.Path, out var old) ? old : i).ToList();
         _known.Clear();
         foreach (var i in _all) _known[i.Path] = i;

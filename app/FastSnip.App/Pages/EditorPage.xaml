@@ -20,14 +20,17 @@
 
         <Style x:Key="ToolButton" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
             <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="40" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
         <Style x:Key="BarButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-            <Setter Property="Padding" Value="9,3" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="CornerRadius" Value="6" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -60,7 +63,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="56" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="236" />
+                <ColumnDefinition Width="248" />
             </Grid.ColumnDefinitions>
 
             <Grid Grid.ColumnSpan="3" Padding="16,4,16,10" ColumnSpacing="8">
@@ -162,12 +165,22 @@
             </Grid>
 
             <!-- Options for the current tool / selection -->
-            <StackPanel Grid.Row="1" Grid.Column="2" Padding="16,14" Spacing="18" BorderThickness="1,1,0,0"
+            <StackPanel Grid.Row="1" Grid.Column="2" Padding="16,16" Spacing="16" BorderThickness="1,1,0,0"
                         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                 <TextBlock x:Name="InspectorTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
                 <StackPanel x:Name="ColorPanel" Spacing="8">
                     <TextBlock Text="Color" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <VariableSizedWrapGrid x:Name="Swatches" Orientation="Horizontal" MaximumRowsOrColumns="6" ItemWidth="34" ItemHeight="32" />
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="DropperBtn" HorizontalAlignment="Stretch" Click="Dropper_Click" ToolTipService.ToolTip="Pick a colour from the image (I)">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center"><FontIcon Glyph="&#xEF3C;" FontSize="14" /><TextBlock x:Name="DropperText" Text="Pick from image" /></StackPanel>
+                        </Button>
+                        <Border x:Name="DropperChip" Grid.Column="1" Width="32" Height="32" CornerRadius="6" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Visibility="Collapsed" />
+                    </Grid>
                 </StackPanel>
                 <StackPanel x:Name="WidthPanel" Spacing="4">
                     <TextBlock x:Name="WidthLabel" Text="Thickness · 4 px" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

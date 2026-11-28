@@ -118,6 +118,7 @@ public sealed partial class EditorPage : Page
             };
             Swatches.Children.Add(b);
         }
+        AddCustomSwatch();
         HighlightSwatch();
         WidthSlider.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler((_, _) => _stylePushed = false), true);
         FontSlider.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler((_, _) => _stylePushed = false), true);
@@ -666,16 +667,70 @@ public sealed partial class EditorPage : Page
 
     // ------------------------------------------------------------ inspector
 
+    private Button _custom = null!;
+    private ColorPicker _picker = null!;
+    private bool _pickerSync;
+
+    /// "+" swatch: opens a full colour picker (spectrum, sliders, hex) for any colour.
+    private void AddCustomSwatch()
+    {
+        _picker = new ColorPicker
+        {
+            IsAlphaEnabled = false,
+            IsHexInputVisible = true,
+            IsMoreButtonVisible = true,
+            Color = _color,
+        };
+        _picker.ColorChanged += (_, e) =>
+        {
+            if (_pickerSync) return;
+            _color = Color.FromArgb(255, e.NewColor.R, e.NewColor.G, e.NewColor.B);
+            ApplyStyle();
+            HighlightSwatch();
+        };
+        var flyout = new Flyout { Content = _picker };
+        flyout.Opening += (_, _) =>
+        {
+            _pickerSync = true;
+            _picker.Color = _color;
+            _pickerSync = false;
+        };
+        // One undo step per picking session, not per mouse move.
+        flyout.Closed += (_, _) => _stylePushed = false;
+        _custom = new Button
+        {
+            Width = 24,
+            Height = 24,
+            MinWidth = 0,
+            MinHeight = 0,
+            Padding = new Thickness(0),
+            CornerRadius = new CornerRadius(12),
+            Flyout = flyout,
+            Content = new FontIcon { Glyph = "", FontSize = 12 },
+        };
+        ToolTipService.SetToolTip(_custom, "Custom colour");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_custom, "Custom colour");
+        Swatches.Children.Add(_custom);
+    }
+
     private void HighlightSwatch()
     {
         var cur = (uint)(_color.R << 16 | _color.G << 8 | _color.B);
         var neutral = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+        var preset = false;
         foreach (var b in Swatches.Children.OfType<Button>())
         {
-            var on = (uint)b.Tag == cur;
+            if (b.Tag is not uint tag) continue;
+            var on = tag == cur;
+            preset |= on;
             b.BorderThickness = new Thickness(on ? 3 : 1);
             b.BorderBrush = on ? new SolidColorBrush(_accent) : neutral;
         }
+        // A colour that is not one of the presets shows on the "+" swatch.
+        _custom.Background = preset ? null : new SolidColorBrush(_color);
+        _custom.Content = preset ? new FontIcon { Glyph = "", FontSize = 12 } : null;
+        _custom.BorderThickness = new Thickness(preset ? 1 : 3);
+        _custom.BorderBrush = preset ? neutral : new SolidColorBrush(_accent);
     }
 
     private void UpdateInspector()
@@ -768,9 +823,56 @@ public sealed partial class EditorPage : Page
     private static bool Down(VirtualKey k) =>
         InputKeyboardSource.GetKeyStateForCurrentThread(k).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
 
+    // ------------------------------------------------------------ eyedropper
+
+    private bool _dropping;
+
+    private void Dropper_Click(object sender, RoutedEventArgs e) => SetDropper(!_dropping);
+
+    private void SetDropper(bool on)
+    {
+        _dropping = on && _bitmap != null;
+        DropperText.Text = _dropping ? "Click the image…  (Esc)" : "Pick from image";
+        DropperChip.Visibility = _dropping ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// Colour of the image pixel under the pointer (the picture itself, not annotations), or null outside it.
+    private Color? SampleAt(Point p)
+    {
+        if (_bitmap == null) return null;
+        var v = ToImage(p);
+        int x = (int)MathF.Floor(v.X), y = (int)MathF.Floor(v.Y);
+        if (x < 0 || y < 0 || x >= _bitmap.SizeInPixels.Width || y >= _bitmap.SizeInPixels.Height) return null;
+        var c = _bitmap.GetPixelColors(x, y, 1, 1)[0];
+        return Color.FromArgb(255, c.R, c.G, c.B);
+    }
+
+    private bool DropperMoved(PointerRoutedEventArgs e)
+    {
+        if (!_dropping) return false;
+        if (SampleAt(e.GetCurrentPoint(Surface).Position) is Color c) DropperChip.Background = new SolidColorBrush(c);
+        return true;
+    }
+
+    private bool DropperPressed(PointerRoutedEventArgs e)
+    {
+        if (!_dropping) return false;
+        if (SampleAt(e.GetCurrentPoint(Surface).Position) is Color c)
+        {
+            _color = c;
+            _stylePushed = false;
+            ApplyStyle();
+            _stylePushed = false;
+            HighlightSwatch();
+            SetDropper(false);
+        }
+        return true;
+    }
+
     private void Surface_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
         if (_bitmap == null) return;
+        if (DropperPressed(e)) return;
         var pt = e.GetCurrentPoint(Surface);
         var props = pt.Properties;
         if (!props.IsLeftButtonPressed && !props.IsMiddleButtonPressed) return;
@@ -850,6 +952,7 @@ public sealed partial class EditorPage : Page
 
     private void Surface_PointerMoved(object sender, PointerRoutedEventArgs e)
     {
+        if (DropperMoved(e)) return;
         if (_bitmap == null || _mode == Mode.None) return;
         var pt = e.GetCurrentPoint(Surface);
         var screen = V(pt.Position);
@@ -1131,13 +1234,15 @@ public sealed partial class EditorPage : Page
                      (VirtualKey.A, "arrow"), (VirtualKey.L, "line"), (VirtualKey.B, "box"), (VirtualKey.E, "ellipse"),
                      (VirtualKey.T, "text"), (VirtualKey.N, "step"), (VirtualKey.X, "pixelate") })
             Key(k, VirtualKeyModifiers.None, () => Sync(() => SetTool(t)));
+        Key(VirtualKey.I, VirtualKeyModifiers.None, () => Sync(() => SetDropper(!_dropping)), () => ColorPanel.Visibility == Visibility.Visible);
         Key(VirtualKey.Delete, VirtualKeyModifiers.None, () => Sync(DeleteSelected), () => _sel >= 0);
         Key(VirtualKey.Enter, VirtualKeyModifiers.None, () => Sync(ApplyCrop), () => _tool == "crop");
         Key(VirtualKey.Escape, VirtualKeyModifiers.None, () => Sync(() =>
         {
-            if (_tool == "crop") SetTool("select");
+            if (_dropping) SetDropper(false);
+            else if (_tool == "crop") SetTool("select");
             else { _sel = -1; UpdateInspector(); Surface.Invalidate(); }
-        }), () => _tool == "crop" || _sel >= 0);
+        }), () => _dropping || _tool == "crop" || _sel >= 0);
         Key(VirtualKey.Number0, VirtualKeyModifiers.None, () => Sync(Fit));
         Key(VirtualKey.Number1, VirtualKeyModifiers.None, () => Sync(() => { if (_bitmap != null) SetZoom(1f / Rs, Center); }));
     }

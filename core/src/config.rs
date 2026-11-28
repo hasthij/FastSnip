@@ -81,6 +81,8 @@ pub struct Look {
     /// "system", "light" or "dark".
     pub theme: String,
     pub magnifier: bool,
+    /// Colour picked with C while snipping: "hex", "hex-plain", "rgb" or "hsl".
+    pub color_format: String,
     /// Toolbar pop-in and dim fade. Our own setting: Windows' "Animation effects" doesn't affect it.
     pub animations: bool,
     /// 0.5 to 3.0. Higher is faster: durations are divided by this.
@@ -142,6 +144,7 @@ impl Default for Look {
             accent: "teal".into(),
             theme: "system".into(),
             magnifier: true,
+            color_format: "hex".into(),
             animations: true,
             animation_speed: 1.0,
         }

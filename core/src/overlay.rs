@@ -119,6 +119,7 @@ pub struct Overlay {
     audio: bool,
     palette: Palette,
     magnifier: bool,
+    color_format: String,
     animations: bool,
     anim_speed: f32,
     anim_t0: Option<Instant>,
@@ -231,6 +232,7 @@ impl Overlay {
             audio: true,
             palette: theme::palette(&cfg.look.accent, &cfg.look.theme),
             magnifier: cfg.look.magnifier,
+            color_format: cfg.look.color_format.clone(),
             animations: cfg.look.animations,
             anim_speed: cfg.look.animation_speed.clamp(0.5, 3.0),
             anim_t0: None,
@@ -266,6 +268,7 @@ impl Overlay {
     pub fn apply_config(&mut self, cfg: &Config) {
         self.palette = theme::palette(&cfg.look.accent, &cfg.look.theme);
         self.magnifier = cfg.look.magnifier;
+        self.color_format = cfg.look.color_format.clone();
         self.animations = cfg.look.animations;
         self.anim_speed = cfg.look.animation_speed.clamp(0.5, 3.0);
         self.keep_lines = cfg.text.keep_line_breaks;
@@ -902,7 +905,7 @@ impl Overlay {
                     .as_ref()
                     .and_then(|f| f.pixel(self.mouse.0, self.mouse.1))
                 {
-                    let hex = format!("#{:02X}{:02X}{:02X}", px[0], px[1], px[2]);
+                    let hex = format_color(&self.color_format, [px[0], px[1], px[2]]);
                     output::clipboard_set_text(self.main, &hex);
                     self.notice = Some(format!("Copied {hex}"));
                 }
@@ -2021,7 +2024,7 @@ impl Overlay {
             .frame
             .as_ref()
             .and_then(|fr| fr.pixel(self.mouse.0, self.mouse.1))
-            .map(|c| format!("#{:02X}{:02X}{:02X}", c[0], c[1], c[2]))
+            .map(|c| format_color(&self.color_format, [c[0], c[1], c[2]]))
             .unwrap_or_default();
         self.gfx.text(
             &format!("{}, {}", self.mouse.0, self.mouse.1),
@@ -2034,6 +2037,39 @@ impl Overlay {
         self.gfx
             .text(&hex, &f, x + size - hw - 8.0 * s, y + size + 5.0 * s, p.fg);
     }
+}
+
+/// Text for a picked colour in the format chosen in settings.
+fn format_color(fmt: &str, c: [u8; 3]) -> String {
+    let [r, g, b] = c;
+    match fmt {
+        "rgb" => format!("rgb({r}, {g}, {b})"),
+        "hex-plain" => format!("{r:02X}{g:02X}{b:02X}"),
+        "hsl" => {
+            let (h, s, l) = rgb_to_hsl(r, g, b);
+            format!("hsl({h}, {s}%, {l}%)")
+        }
+        _ => format!("#{r:02X}{g:02X}{b:02X}"),
+    }
+}
+
+fn rgb_to_hsl(r: u8, g: u8, b: u8) -> (u32, u32, u32) {
+    let (r, g, b) = (r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0);
+    let (max, min) = (r.max(g).max(b), r.min(g).min(b));
+    let l = (max + min) / 2.0;
+    let d = max - min;
+    if d == 0.0 {
+        return (0, 0, (l * 100.0).round() as u32);
+    }
+    let s = d / (1.0 - (2.0 * l - 1.0).abs());
+    let h = if max == r {
+        ((g - b) / d).rem_euclid(6.0)
+    } else if max == g {
+        (b - r) / d + 2.0
+    } else {
+        (r - g) / d + 4.0
+    } * 60.0;
+    (h.round() as u32 % 360, (s * 100.0).round() as u32, (l * 100.0).round() as u32)
 }
 
 /// Zero every pixel outside the polygon (even-odd scanline fill). `px` covers `r`.
@@ -2193,6 +2229,16 @@ pub fn log(s: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn color_formats() {
+        assert_eq!(format_color("hex", [255, 128, 0]), "#FF8000");
+        assert_eq!(format_color("hex-plain", [255, 128, 0]), "FF8000");
+        assert_eq!(format_color("rgb", [255, 128, 0]), "rgb(255, 128, 0)");
+        assert_eq!(format_color("hsl", [255, 0, 0]), "hsl(0, 100%, 50%)");
+        assert_eq!(format_color("hsl", [128, 128, 128]), "hsl(0, 0%, 50%)");
+        assert_eq!(format_color("bogus", [0, 0, 0]), "#000000");
+    }
 
     #[test]
     fn polygon_mask_triangle() {

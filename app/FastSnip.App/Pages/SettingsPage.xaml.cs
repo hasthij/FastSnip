@@ -93,6 +93,7 @@ public sealed partial class SettingsPage : Page
         AnimSpeedRow.Visibility = Anim.IsOn ? Visibility.Visible : Visibility.Collapsed;
         UpdateAnimHint();
         Magnifier.IsOn = C.GetBool("look", "magnifier", true);
+        Select(ColorFormat, C.GetString("look", "color_format", "hex"));
         BuildAccentRow();
         _loading = false;
         // Loading values can move focus into the page; always start at the top.
@@ -282,6 +283,13 @@ public sealed partial class SettingsPage : Page
         C.Set("look", "theme", Tag(Theme));
         Save();
         App.Window?.ApplyTheme();
+    }
+
+    private void ColorFormat_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        C.Set("look", "color_format", Tag(ColorFormat));
+        Save();
     }
 
     private void Look_Toggled(object sender, RoutedEventArgs e)

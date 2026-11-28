@@ -252,6 +252,14 @@
                         <TextBlock Text="Show magnifier while selecting" Style="{StaticResource RowTitle}" />
                         <ToggleSwitch x:Name="Magnifier" Grid.Column="1" OnContent="" OffContent="" Toggled="Look_Toggled" />
                     </Grid>
+                    <Rectangle Style="{StaticResource Divider}" />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Colour picker format" Style="{StaticResource RowTitle}" /><TextBlock Text="Press C while snipping to copy the colour under the cursor." Style="{StaticResource RowHint}" /></StackPanel>
+                        <ComboBox x:Name="ColorFormat" Grid.Column="1" MinWidth="160" SelectionChanged="ColorFormat_Changed">
+                            <ComboBoxItem Content="#RRGGBB" Tag="hex" /><ComboBoxItem Content="RRGGBB" Tag="hex-plain" /><ComboBoxItem Content="rgb(r, g, b)" Tag="rgb" /><ComboBoxItem Content="hsl(h, s%, l%)" Tag="hsl" />
+                        </ComboBox>
+                    </Grid>
                 </StackPanel>
             </Border>
         </StackPanel>
