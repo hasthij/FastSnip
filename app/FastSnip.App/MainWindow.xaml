@@ -7,6 +7,7 @@
     <Grid x:Name="Root" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="40" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -17,9 +18,15 @@
             </StackPanel>
         </Grid>
 
+        <InfoBar x:Name="UpdateBar" Grid.Row="1" IsOpen="False" Severity="Informational" IsClosable="True" Margin="12,0,12,8">
+            <InfoBar.ActionButton>
+                <Button x:Name="UpdateNow" Content="Update now" Click="UpdateNow_Click" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+
         <NavigationView
             x:Name="Nav"
-            Grid.Row="1"
+            Grid.Row="2"
             PaneDisplayMode="Left"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="False"

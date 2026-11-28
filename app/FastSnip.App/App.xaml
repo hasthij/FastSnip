@@ -8,6 +8,15 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
+            <CornerRadius x:Key="RadiusSm">4</CornerRadius>
+            <CornerRadius x:Key="RadiusMd">6</CornerRadius>
+            <CornerRadius x:Key="RadiusLg">8</CornerRadius>
+            <CornerRadius x:Key="RadiusXl">10</CornerRadius>
+            <x:Double x:Key="ControlHeight">32</x:Double>
+            <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
+                <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
+            </Style>
             <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
             <Style x:Key="GroupHeader" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
                 <Setter Property="Margin" Value="0,24,0,8" />
@@ -16,7 +25,7 @@
                 <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="CornerRadius" Value="{StaticResource RadiusLg}" />
                 <Setter Property="Padding" Value="16,4" />
             </Style>
         </ResourceDictionary>

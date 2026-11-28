@@ -24,6 +24,32 @@ public sealed partial class MainWindow : Window
             p.PreferredMinimumWidth = (int)(720 * dpi);
             p.PreferredMinimumHeight = (int)(520 * dpi);
         }
+        CheckForUpdate();
+    }
+
+    private Updater.Release? _update;
+
+    /// Quiet check on startup: only speaks up when a newer release exists; network errors are ignored.
+    private async void CheckForUpdate()
+    {
+        try
+        {
+            _update = await Updater.CheckAsync();
+            if (_update == null) return;
+            UpdateBar.Title = $"FastSnip {_update.Version.ToString(3)} is available";
+            UpdateBar.Message = "Update now, or later from About.";
+            UpdateBar.IsOpen = true;
+        }
+        catch (Exception) { /* offline or rate limited: About has a manual check that shows errors */ }
+    }
+
+    private async void UpdateNow_Click(object sender, RoutedEventArgs e)
+    {
+        if (_update == null) return;
+        UpdateNow.IsEnabled = false;
+        UpdateBar.Message = "Downloading...";
+        try { await Updater.InstallAsync(_update); }
+        catch (Exception ex) { UpdateBar.Message = $"Update failed: {ex.Message}"; UpdateNow.IsEnabled = true; }
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]

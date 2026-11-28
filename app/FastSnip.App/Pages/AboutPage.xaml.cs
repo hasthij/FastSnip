@@ -28,6 +28,34 @@ public sealed partial class AboutPage : Page
         }
     }
 
+    private Updater.Release? _release;
+
+    private async void Update_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateBtn.IsEnabled = false;
+        try
+        {
+            if (_release == null)
+            {
+                UpdateText.Text = "Checking...";
+                _release = await Updater.CheckAsync();
+                UpdateText.Text = _release == null ? "You're up to date." : $"Version {_release.Version.ToString(3)} is available.";
+                if (_release != null) UpdateBtn.Content = "Install update";
+            }
+            else
+            {
+                UpdateText.Text = "Downloading...";
+                await Updater.InstallAsync(_release);
+                UpdateText.Text = "Installing. FastSnip will restart.";
+            }
+        }
+        catch (Exception ex)
+        {
+            UpdateText.Text = $"Update failed: {ex.Message}";
+        }
+        UpdateBtn.IsEnabled = true;
+    }
+
     private async void OpenShots_Click(object sender, RoutedEventArgs e)
     {
         var dir = Captures.ScreenshotsDir(App.Settings);

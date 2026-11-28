@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastSnip Design Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#60CDFF; --on-accent:#00263A;
+  --r:8px; --r-sm:4px; --r-lg:10px;
+  --stroke-w:4;
+  color-scheme:dark;
+  --bg:#1C1C1E; --layer:#232326; --card:#2B2B2F; --card-2:#333338; --line:#3B3B41; --line-2:#4A4A52;
+  --t1:#F5F5F7; --t2:#C8C8CE; --t3:#9A9AA3; --ok:#6CCB5F; --warn:#FCE100; --err:#FF99A4;
+  --font:'IBM Plex Sans','Segoe UI Variable','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,monospace;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#F3F3F5; --layer:#FFFFFF; --card:#FFFFFF; --card-2:#F0F0F3; --line:#DEDEE3; --line-2:#C4C4CC;
+  --t1:#1A1A1D; --t2:#46464E; --t3:#62626B; --ok:#107C10; --warn:#9D5D00; --err:#C42B1C;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* shell */
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;padding:20px 12px;border-right:1px solid var(--line);background:var(--layer);display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.brand .mark{width:28px;height:28px;border-radius:7px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.brand b{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.brand small{display:block;color:var(--t3);font-size:11px;margin-top:-2px}
+nav.side a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm);color:var(--t2);text-decoration:none;position:relative;transition:background .15s,color .15s}
+nav.side a:hover{background:var(--card-2);color:var(--t1)}
+nav.side a.on{background:var(--card-2);color:var(--t1)}
+nav.side a.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--accent)}
+.side .sp{flex:1}
+.side .ver{color:var(--t3);font-size:11px;padding:0 10px}
+main{min-width:0}.grid>*{min-width:0}
+main{padding:32px clamp(20px,4vw,56px) 96px;max-width:1280px}
+section{padding-top:8px;margin-bottom:64px;scroll-margin-top:16px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+h2{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px}
+.lede{color:var(--t2);max-width:62ch;margin-top:8px}
+.sub{color:var(--t3);margin-bottom:20px;max-width:70ch}
+h3{font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin:28px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}nav.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--line)}.brand,.side .sp,.side .ver{display:none}nav.side a{white-space:nowrap}nav.side a.on::before{display:none}.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* top bar */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:40px}
+.seg{display:inline-flex;background:var(--card-2);border:1px solid var(--line);border-radius:var(--r);padding:2px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:calc(var(--r) - 2px);cursor:pointer;color:var(--t2);transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--t1);box-shadow:0 1px 2px #0004}
+.seg button:hover{color:var(--t1)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--card-2);cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+.btn:hover{background:var(--line)}
+.btn:active{opacity:.8}
+.btn.acc{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:500}
+.btn.acc:hover{filter:brightness(1.08);background:var(--accent)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--card-2)}
+.btn.sm{height:28px;padding:0 10px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.ld{pointer-events:none}.btn.ld::after{content:"";width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* color */
+.sw{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.sw i{display:block;height:64px}
+.sw div{padding:8px 12px 10px}
+.sw b{font-weight:500;display:block}
+.sw span{color:var(--t3);font-size:12px;font-family:var(--mono)}
+.accents{display:flex;gap:8px;flex-wrap:wrap}
+.accents button{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 2px var(--layer);transition:transform .15s}
+.accents button:hover{transform:scale(1.08)}
+.accents button[aria-pressed=true]{border-color:var(--t1)}
+.contrast{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r)}
+.pill{font:500 11px var(--mono);padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+
+/* type */
+.trow{display:grid;grid-template-columns:140px 1fr 110px;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border:0}
+.trow small{color:var(--t3);font:12px var(--mono)}
+@media(max-width:760px){.trow{grid-template-columns:1fr}}
+
+/* spacing */
+.scale{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.scale div{text-align:center;font:11px var(--mono);color:var(--t3)}
+.scale i{display:block;background:var(--accent);border-radius:2px;margin:0 auto 6px;opacity:.85}
+.rad{height:80px;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);display:grid;place-items:center;font:12px var(--mono);color:var(--t2)}
+.slider{display:flex;align-items:center;gap:12px}
+input[type=range]{accent-color:var(--accent);flex:1;min-width:120px;height:24px;cursor:pointer}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tool{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.tool .ic{width:32px;height:32px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--card-2)}
+.tool b{display:block;font-weight:500}.tool kbd{font:11px var(--mono);color:var(--t3)}
+
+/* states matrix */
+table{border-collapse:collapse;width:100%}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 11px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--t3)}
+.scrollx{overflow-x:auto}
+.field{height:32px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--card-2);width:150px}
+.field.f{border-color:var(--accent);box-shadow:0 2px 0 var(--accent)}
+.field.e{border-color:var(--err)}
+.toggle{width:40px;height:20px;border-radius:99px;border:1px solid var(--line-2);background:var(--card-2);position:relative;cursor:pointer;display:inline-block;transition:background .15s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--t2);transition:transform .15s,background .15s}
+.toggle[aria-checked=true]{background:var(--accent);border-color:var(--accent)}
+.toggle[aria-checked=true]::after{transform:translateX(20px);background:var(--on-accent)}
+.toast{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);background:var(--card-2);border:1px solid var(--line-2);box-shadow:0 8px 24px #0005;max-width:360px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* editor */
+.ed{border:1px solid var(--line);border-radius:12px;background:var(--layer);overflow:hidden}
+.ed-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ed-bar .sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+.ed-bar .sp{flex:1}
+.tb{width:34px;height:32px;display:grid;place-items:center;border-radius:var(--r-sm);border:0;background:transparent;cursor:pointer;color:var(--t2);position:relative;transition:background .15s,color .15s}
+.tb:hover{background:var(--card-2);color:var(--t1)}
+.tb[aria-pressed=true]{background:var(--card-2);color:var(--accent)}
+.tb[aria-pressed=true]::after{content:"";position:absolute;left:8px;right:8px;bottom:1px;height:2px;border-radius:2px;background:var(--accent)}
+.tb[disabled]{opacity:.35;pointer-events:none}
+.ed-body{display:grid;grid-template-columns:1fr 220px;min-height:420px}
+@media(max-width:900px){.ed-body{grid-template-columns:1fr}}
+.stage{background:repeating-conic-gradient(var(--card) 0 25%,var(--layer) 0 50%) 0 0/16px 16px;display:grid;place-items:center;padding:20px;overflow:auto}
+canvas{max-width:100%;height:auto;border-radius:4px;box-shadow:0 10px 30px #0006;cursor:crosshair;touch-action:none;background:#fff}
+.inspector{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:18px}
+@media(max-width:900px){.inspector{border-left:0;border-top:1px solid var(--line)}}
+.inspector label{display:block;font:600 11px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--t3);margin-bottom:8px}
+.cols{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cols button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 2px var(--layer)}
+.cols button[aria-pressed=true]{border-color:var(--t1)}
+.ed-foot{display:flex;gap:16px;padding:8px 14px;border-top:1px solid var(--line);color:var(--t3);font:12px var(--mono);flex-wrap:wrap}
+.texti{position:fixed;z-index:20;background:transparent;border:1px dashed var(--accent);outline:0;padding:2px 4px;font:600 22px var(--font);min-width:80px}
+
+/* export */
+pre{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;overflow:auto;font:12.5px/1.6 var(--mono);color:var(--t2);max-height:340px}
+.note{display:flex;gap:10px;color:var(--t2);padding:12px 14px;border-radius:var(--r);background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-hl" viewBox="0 0 24 24"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M9 5h10v10"/></symbol>
+<symbol id="i-line" viewBox="0 0 24 24"><path d="M4 20L20 4"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></symbol>
+<symbol id="i-ell" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="7"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol>
+<symbol id="i-step" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l2-1v8"/></symbol>
+<symbol id="i-pix" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 002 2h14"/><path d="M2 6h14a2 2 0 012 2v14"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 001.3 2h12.4a1.5 1.5 0 001.3-2L14 9V3"/><path d="M7 15h10"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v4M10 8v3M14 8v4M18 8v3"/></symbol>
+<symbol id="i-toggle" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="2.5"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</defs></svg>
+
+<div class="shell">
+<nav class="side" aria-label="Sections">
+  <div class="brand"><div class="mark"><svg class="i" style="width:16px;height:16px"><use href="#i-crop"/></svg></div><div><b>FastSnip</b><small>Design Lab</small></div></div>
+  <a href="#overview" class="on"><svg class="i"><use href="#i-lab"/></svg>Overview</a>
+  <a href="#color"><svg class="i"><use href="#i-palette"/></svg>Color</a>
+  <a href="#type"><svg class="i"><use href="#i-type"/></svg>Typography</a>
+  <a href="#shape"><svg class="i"><use href="#i-ruler"/></svg>Space &amp; shape</a>
+  <a href="#tools"><svg class="i"><use href="#i-pen"/></svg>Editor tools</a>
+  <a href="#states"><svg class="i"><use href="#i-toggle"/></svg>Components</a>
+  <a href="#playground"><svg class="i"><use href="#i-crop"/></svg>Live editor</a>
+  <a href="#export"><svg class="i"><use href="#i-code"/></svg>Export XAML</a>
+  <div class="sp"></div>
+  <div class="ver">Targets WinUI 3 · v0.1.8</div>
+</nav>
+
+<main>
+<section id="overview">
+  <div class="top">
+    <div>
+      <h1>FastSnip Design Lab</h1>
+      <p class="lede">One place to tune the editor's look before it touches XAML. Change accent, radius and stroke, try the tools on a live canvas, then export the tokens as a ResourceDictionary.</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div class="seg" role="group" aria-label="Theme">
+        <button data-theme="dark" aria-pressed="true">Dark</button>
+        <button data-theme="light" aria-pressed="false">Light</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card"><h2 style="margin-top:0">Accent</h2>
+      <div class="accents" id="accents"></div>
+      <p style="color:var(--t3);margin-top:12px;font-size:12px">Windows system accent drives <span class="mono">SystemAccentColor</span>. Default is Windows blue.</p></div>
+    <div class="card"><h2 style="margin-top:0">Corner radius</h2>
+      <div class="slider"><input type="range" id="rad" min="0" max="16" value="8" aria-label="Corner radius"><span class="mono" id="radv">8px</span></div>
+      <p style="color:var(--t3);margin-top:12px;font-size:12px">App uses 8 on cards, 6 on controls, 10 on the image stage.</p></div>
+    <div class="card"><h2 style="margin-top:0">Default stroke</h2>
+      <div class="slider"><input type="range" id="sw" min="1" max="16" value="4" aria-label="Stroke width"><span class="mono" id="swv">4px</span></div>
+      <p style="color:var(--t3);margin-top:12px;font-size:12px">Applies to new annotations in the live editor below.</p></div>
+  </div>
+</section>
+
+<section id="color">
+  <h2>Color</h2>
+  <p class="sub">Neutral surfaces carry the UI; the accent is the only chromatic color. Annotation colors are separate and sit on screenshots, so they stay saturated.</p>
+  <h3>Surfaces and text</h3>
+  <div class="grid g4" id="surf"></div>
+  <h3>Contrast check</h3>
+  <div class="grid g3" id="contrast"></div>
+  <h3>Annotation palette</h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))" id="annos"></div>
+</section>
+
+<section id="type">
+  <h2>Typography</h2>
+  <p class="sub">Shipping app uses Segoe UI Variable and Cascadia Mono. This lab renders IBM Plex Sans and JetBrains Mono as web stand-ins with similar metrics.</p>
+  <div class="card">
+    <div class="trow"><small>Title · 28/36 · 600</small><div style="font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2">Captures</div><small>TitleLarge</small></div>
+    <div class="trow"><small>Subtitle · 20/28 · 600</small><div style="font-size:20px;font-weight:600">Recording settings</div><small>Subtitle</small></div>
+    <div class="trow"><small>Body strong · 14 · 600</small><div style="font-weight:600">Annotation color</div><small>BodyStrong</small></div>
+    <div class="trow"><small>Body · 14/20 · 400</small><div>Press Ctrl+Shift+S to save a copy without leaving the editor.</div><small>Body</small></div>
+    <div class="trow"><small>Caption · 12 · 400</small><div style="font-size:12px;color:var(--t3)">Saved 3 s ago · 1920 × 1080 · PNG</div><small>Caption</small></div>
+    <div class="trow"><small>Mono · 12.5 · 400</small><div class="mono" style="font-size:12.5px">zoom 100%  ·  x 412  y 188  ·  selection 640×360</div><small>MonoFont</small></div>
+  </div>
+</section>
+
+<section id="shape">
+  <h2>Space &amp; shape</h2>
+  <p class="sub">4 px base grid. Controls are 32 px tall, toolbar buttons 34×32, touch-safe hit areas where the editor is used on tablets.</p>
+  <h3>Spacing scale</h3>
+  <div class="card"><div class="scale" id="space"></div></div>
+  <h3>Radius</h3>
+  <div class="grid g4">
+    <div><div class="rad" style="border-radius:var(--r-sm)">4 · inputs</div></div>
+    <div><div class="rad" style="border-radius:6px">6 · buttons</div></div>
+    <div><div class="rad" style="border-radius:var(--r)">var · cards</div></div>
+    <div><div class="rad" style="border-radius:var(--r-lg)">+2 · stage</div></div>
+  </div>
+  <h3>Elevation</h3>
+  <div class="grid g3">
+    <div class="card" style="box-shadow:none">Flat · cards</div>
+    <div class="card" style="box-shadow:0 2px 8px #0004">Raised · flyouts</div>
+    <div class="card" style="box-shadow:0 12px 32px #0006">Overlay · dialogs</div>
+  </div>
+</section>
+
+<section id="tools">
+  <h2>Editor tools</h2>
+  <p class="sub">All tools in the 0.1.8 editor. Single-key shortcuts are proposals for review; adjust before wiring.</p>
+  <div class="tools" id="toolgrid"></div>
+</section>
+
+<section id="states">
+  <h2>Components and states</h2>
+  <p class="sub">Every interactive element needs rest, hover, focus, pressed, disabled and loading. Hover the live column; the others are pinned for review.</p>
+  <div class="card scrollx">
+  <table>
+    <thead><tr><th>Component</th><th>Rest</th><th>Focus</th><th>Disabled</th><th>Loading / error</th></tr></thead>
+    <tbody>
+      <tr><td>Accent button</td><td><button class="btn acc">Save</button></td><td><button class="btn acc" style="outline:2px solid var(--accent);outline-offset:2px">Save</button></td><td><button class="btn acc" disabled>Save</button></td><td><button class="btn acc ld">Saving</button></td></tr>
+      <tr><td>Standard button</td><td><button class="btn">Copy</button></td><td><button class="btn" style="outline:2px solid var(--accent);outline-offset:2px">Copy</button></td><td><button class="btn" disabled>Copy</button></td><td><button class="btn ld">Copying</button></td></tr>
+      <tr><td>Toolbar icon</td><td><button class="tb" aria-label="Pen"><svg class="i"><use href="#i-pen"/></svg></button></td><td><button class="tb" aria-label="Pen" style="outline:2px solid var(--accent)"><svg class="i"><use href="#i-pen"/></svg></button></td><td><button class="tb" disabled aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button></td><td><button class="tb" aria-pressed="true" aria-label="Pen active"><svg class="i"><use href="#i-pen"/></svg></button></td></tr>
+      <tr><td>Text field</td><td><input class="field" value="Note"></td><td><input class="field f" value="Note"></td><td><input class="field" value="Note" disabled style="opacity:.4"></td><td><input class="field e" value="" placeholder="Required"></td></tr>
+      <tr><td>Toggle</td><td><span class="toggle" role="switch" aria-checked="false" tabindex="0" aria-label="Off"></span></td><td><span class="toggle" role="switch" aria-checked="true" tabindex="0" aria-label="On"></span></td><td><span class="toggle" role="switch" aria-checked="false" style="opacity:.4" aria-label="Disabled"></span></td><td class="mono" style="color:var(--t3)">n/a</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Feedback</h3>
+  <div class="grid g3">
+    <div class="toast"><span class="dot" style="background:var(--ok)"></span><div><b style="font-weight:500">Copied to clipboard</b><div style="color:var(--t3);font-size:12px">1920 × 1080 PNG</div></div></div>
+    <div class="toast"><span class="dot" style="background:var(--warn)"></span><div><b style="font-weight:500">Microphone blocked</b><div style="color:var(--t3);font-size:12px">Allow access in Windows settings</div></div></div>
+    <div class="toast"><span class="dot" style="background:var(--err)"></span><div><b style="font-weight:500">Capture failed</b><div style="color:var(--t3);font-size:12px">Screen was locked. Try again.</div></div></div>
+  </div>
+  <h3>Empty state</h3>
+  <div class="card" style="text-align:center;padding:36px"><svg class="i" style="width:36px;height:36px;color:var(--t3)"><use href="#i-crop"/></svg><p style="margin:10px 0 14px;color:var(--t2)">No capture open. Pick one from your library.</p><button class="btn">Go to Captures</button></div>
+</section>
+
+<section id="playground">
+  <h2>Live editor</h2>
+  <p class="sub">A working canvas that uses the current accent, radius and stroke. Drag to draw; Ctrl+Z / Ctrl+Y to undo and redo.</p>
+  <div class="ed">
+    <div class="ed-bar" role="toolbar" aria-label="Annotation tools" id="bar"></div>
+    <div class="ed-body">
+      <div class="stage"><canvas id="cv" width="960" height="560" aria-label="Annotation canvas"></canvas></div>
+      <aside class="inspector">
+        <div><label>Color</label><div class="cols" id="cols"></div></div>
+        <div><label>Stroke <span class="mono" id="swv2" style="float:right;text-transform:none;letter-spacing:0">4px</span></label><input type="range" id="sw2" min="1" max="16" value="4" style="width:100%" aria-label="Stroke"></div>
+        <div><label>Objects</label><div class="mono" id="count" style="color:var(--t2)">0</div></div>
+        <button class="btn" id="clear"><svg class="i"><use href="#i-trash"/></svg>Clear all</button>
+      </aside>
+    </div>
+    <div class="ed-foot"><span id="st-tool">tool pen</span><span id="st-pos">x 0  y 0</span><span>960 × 560</span></div>
+  </div>
+</section>
+
+<section id="export">
+  <h2>Export XAML</h2>
+  <p class="sub">Generated from the values above. Drop into <span class="mono">App.xaml</span> merged dictionaries.</p>
+  <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn acc" id="copyx"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button></div>
+  <pre id="xaml"></pre>
+  <div class="note" style="margin-top:16px"><svg class="i" style="margin-top:3px"><use href="#i-info"/></svg><div>Stock WinUI already follows the Windows accent. Only override <span class="mono">SystemAccentColor</span> if FastSnip should ship a fixed brand accent.</div></div>
+</section>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const root=document.documentElement;
+const ACCENTS=[['Windows blue','#60CDFF','#0067C0','#00263A'],['Violet','#B9A2FF','#6B4FD8','#1C0F4D'],['Teal','#4CD7C2','#007A6B','#00302A'],['Green','#7ED957','#2F7D1E','#10300A'],['Amber','#FFB454','#9D5D00','#3A2000'],['Rose','#FF8FA3','#C4314B','#4A0A18']];
+const ANNO=[['Red','#E5484D'],['Orange','#F76B15'],['Yellow','#FFD60A'],['Green','#30A46C'],['Cyan','#00A2C7'],['Blue','#3E63DD'],['Purple','#8E4EC6'],['Pink','#E93D82'],['Black','#111111'],['White','#FFFFFF']];
+let state={theme:'dark',acc:0,rad:8,sw:4,color:'#E5484D',tool:'pen'};
+const light=()=>state.theme==='light';
+
+/* contrast */
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const cv=n=>getComputedStyle(root).getPropertyValue(n).trim();
+const hex=s=>{if(s[0]==='#'&&s.length===7)return s;const d=document.createElement('i');d.style.color=s;document.body.append(d);const m=getComputedStyle(d).color.match(/\d+/g);d.remove();return '#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('')};
+
+function applyTheme(){
+  root.dataset.theme=state.theme;
+  const a=ACCENTS[state.acc];const ac=light()?a[2]:a[1];
+  root.style.setProperty('--accent',ac);
+  root.style.setProperty('--on-accent',light()?'#FFFFFF':a[3]);
+  root.style.setProperty('--r',state.rad+'px');
+  root.style.setProperty('--r-sm',Math.max(2,Math.round(state.rad/2))+'px');
+  root.style.setProperty('--r-lg',(state.rad+2)+'px');
+  $$('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===state.theme));
+  $$('#accents button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===state.acc);b.style.setProperty('--c',light()?ACCENTS[i][2]:ACCENTS[i][1])});
+  renderSurfaces();renderXaml();
+}
+function renderSurfaces(){
+  const S=[['Window','--bg'],['Layer','--layer'],['Card','--card'],['Card hover','--card-2'],['Stroke','--line'],['Text primary','--t1'],['Text secondary','--t2'],['Text tertiary','--t3']];
+  $('#surf').innerHTML=S.map(([n,v])=>`<div class="sw"><i style="background:var(${v})"></i><div><b>${n}</b><span>${hex(cv(v)).toUpperCase()}</span></div></div>`).join('');
+  const bg=hex(cv('--card')),pairs=[['Primary on card','--t1',bg],['Secondary on card','--t2',bg],['Tertiary on card','--t3',bg],['Accent on card','--accent',bg],['On-accent on accent','--on-accent',hex(cv('--accent'))],['Accent on window','--accent',hex(cv('--bg'))]];
+  $('#contrast').innerHTML=pairs.map(([n,f,b])=>{const r=ratio(hex(cv(f)),b),ok=r>=4.5;return `<div class="contrast" style="background:${b};color:${hex(cv(f))};border:1px solid var(--line)"><div style="flex:1"><b style="font-weight:500">${n}</b><div class="mono" style="font-size:12px;opacity:.85">${r.toFixed(2)}:1</div></div><span class="pill">${ok?'AA':r>=3?'Large only':'Fail'}</span></div>`}).join('');
+}
+function renderXaml(){
+  const a=ACCENTS[state.acc];
+  $('#xaml').textContent=`<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="SystemAccentColor">${a[1].toUpperCase()}</Color>
+      <Color x:Key="OnAccentColor">${a[3].toUpperCase()}</Color>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="SystemAccentColor">${a[2].toUpperCase()}</Color>
+      <Color x:Key="OnAccentColor">#FFFFFF</Color>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <CornerRadius x:Key="ControlCornerRadius">${Math.max(2,Math.round(state.rad/2))}</CornerRadius>
+  <CornerRadius x:Key="CardCornerRadius">${state.rad}</CornerRadius>
+  <CornerRadius x:Key="StageCornerRadius">${state.rad+2}</CornerRadius>
+  <x:Double x:Key="DefaultStrokeWidth">${state.sw}</x:Double>
+  <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+</ResourceDictionary>`;
+}
+
+/* static renders */
+$('#accents').innerHTML=ACCENTS.map((a,i)=>`<button aria-label="${a[0]}" title="${a[0]}" aria-pressed="false" data-i="${i}"></button>`).join('');
+$('#accents').onclick=e=>{const b=e.target.closest('button');if(b){state.acc=+b.dataset.i;applyTheme()}};
+$$('.seg [data-theme]').forEach(b=>b.onclick=()=>{state.theme=b.dataset.theme;applyTheme();redraw()});
+$('#annos').innerHTML=ANNO.map(([n,c])=>`<div class="sw"><i style="background:${c}"></i><div><b>${n}</b><span>${c}</span></div></div>`).join('');
+$('#space').innerHTML=[4,8,12,16,24,32,48,64].map(n=>`<div><i style="width:${n}px;height:${n}px"></i>${n}</div>`).join('');
+$('#rad').oninput=e=>{state.rad=+e.target.value;$('#radv').textContent=state.rad+'px';applyTheme()};
+const setSw=v=>{state.sw=+v;$('#sw').value=v;$('#sw2').value=v;$('#swv').textContent=v+'px';$('#swv2').textContent=v+'px';renderXaml()};
+$('#sw').oninput=e=>setSw(e.target.value);$('#sw2').oninput=e=>setSw(e.target.value);
+$$('.toggle').forEach(t=>{t.onclick=()=>t.setAttribute('aria-checked',t.getAttribute('aria-checked')!=='true');t.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t.click()}}});
+$('#copyx').onclick=async()=>{const s=$('#copyx span');try{await navigator.clipboard.writeText($('#xaml').textContent);s.textContent='Copied'}catch{s.textContent='Select and copy manually'}setTimeout(()=>s.textContent='Copy',1600)};
+
+const TOOLS=[['pen','Pen','p','i-pen'],['hl','Highlighter','h','i-hl'],['arrow','Arrow','a','i-arrow'],['line','Line','l','i-line'],['box','Box','r','i-box'],['ell','Ellipse','e','i-ell'],['text','Text','t','i-text'],['step','Steps','n','i-step'],['pix','Pixelate','x','i-pix']];
+$('#toolgrid').innerHTML=[['sel','Select','v','i-cursor'],...TOOLS,['crop','Crop','c','i-crop']].map(t=>`<div class="tool"><div class="ic"><svg class="i"><use href="#${t[3]}"/></svg></div><div><b>${t[1]}</b><kbd>${t[2].toUpperCase()}</kbd></div></div>`).join('');
+
+/* editor */
+const cvs=$('#cv'),ctx=cvs.getContext('2d');
+let objs=[],redo=[],cur=null,stepN=1;
+$('#bar').innerHTML=TOOLS.map(t=>`<button class="tb" data-tool="${t[0]}" aria-label="${t[1]} (${t[2].toUpperCase()})" title="${t[1]} (${t[2].toUpperCase()})" aria-pressed="false"><svg class="i"><use href="#${t[3]}"/></svg></button>`).join('')+
+`<span class="sep"></span><button class="tb" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg class="i"><use href="#i-undo"/></svg></button><button class="tb" id="redo" aria-label="Redo" title="Redo (Ctrl+Y)"><svg class="i"><use href="#i-redo"/></svg></button><span class="sp"></span><button class="btn sm ghost" id="fake-copy"><svg class="i"><use href="#i-copy"/></svg>Copy</button><button class="btn sm acc" id="fake-save"><svg class="i"><use href="#i-save"/></svg>Save</button>`;
+$('#cols').innerHTML=ANNO.map(([n,c])=>`<button aria-label="${n}" title="${n}" style="--c:${c}" data-c="${c}" aria-pressed="false"></button>`).join('');
+function sync(){
+  $$('#bar [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===state.tool));
+  $$('#cols button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===state.color));
+  $('#st-tool').textContent='tool '+state.tool;$('#count').textContent=objs.length+' annotation'+(objs.length===1?'':'s');
+  $('#undo').disabled=!objs.length;$('#redo').disabled=!redo.length;
+}
+$('#bar').onclick=e=>{const b=e.target.closest('[data-tool]');if(b){state.tool=b.dataset.tool;sync()}};
+$('#cols').onclick=e=>{const b=e.target.closest('[data-c]');if(b){state.color=b.dataset.c;sync()}};
+$('#undo').onclick=undo;$('#redo').onclick=redoF;
+$('#clear').onclick=()=>{objs=[];redo=[];stepN=1;redraw()};
+['fake-copy','fake-save'].forEach(id=>$('#'+id).onclick=e=>{const b=e.currentTarget;b.classList.add('ld');setTimeout(()=>b.classList.remove('ld'),700)});
+function undo(){if(objs.length){const o=objs.pop();redo.push(o);if(o.t==='step')stepN--;redraw()}}
+function redoF(){if(redo.length){const o=redo.pop();objs.push(o);if(o.t==='step')stepN++;redraw()}}
+addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoF();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=TOOLS.find(t=>t[2]===e.key.toLowerCase());if(t&&document.activeElement===document.body){state.tool=t[0];sync()}
+});
+
+function base(){
+  const W=960,H=560,dk=!light();
+  ctx.fillStyle=dk?'#202024':'#F6F6F8';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=dk?'#2A2A2F':'#FFFFFF';ctx.fillRect(0,0,W,40);
+  ctx.fillStyle=dk?'#3B3B41':'#E4E4E8';ctx.fillRect(0,40,W,1);
+  ['#FF5F57','#FEBC2E','#28C840'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(22+i*20,20,6,0,7);ctx.fill()});
+  ctx.fillStyle=dk?'#8A8A94':'#6A6A74';ctx.font='500 13px '+cv('--font');ctx.fillText('Orders — Dashboard',400,25);
+  ctx.fillStyle=dk?'#26262B':'#EFEFF3';ctx.fillRect(0,41,170,H-41);
+  ['Overview','Orders','Customers','Reports','Settings'].forEach((s,i)=>{ctx.fillStyle=i===1?(dk?'#fff':'#111'):(dk?'#8A8A94':'#6A6A74');ctx.font=(i===1?'600 ':'400 ')+'14px '+cv('--font');ctx.fillText(s,24,82+i*36)});
+  ctx.fillStyle=cv('--accent');ctx.fillRect(0,106,3,22);
+  const cards=[['Revenue','$48,210'],['Orders','1,284'],['Refunds','37']];
+  cards.forEach((c,i)=>{const x=194+i*252;ctx.fillStyle=dk?'#2E2E34':'#FFFFFF';rr(x,64,232,92,10);ctx.fill();ctx.strokeStyle=dk?'#3B3B41':'#E4E4E8';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=dk?'#8A8A94':'#6A6A74';ctx.font='400 12px '+cv('--font');ctx.fillText(c[0],x+16,92);ctx.fillStyle=dk?'#fff':'#111';ctx.font='600 26px '+cv('--font');ctx.fillText(c[1],x+16,132)});
+  ctx.fillStyle=dk?'#2E2E34':'#FFFFFF';rr(194,176,736,350,10);ctx.fill();ctx.strokeStyle=dk?'#3B3B41':'#E4E4E8';ctx.stroke();
+  ctx.fillStyle=dk?'#8A8A94':'#6A6A74';ctx.font='500 11px '+cv('--font');
+  ['ORDER','CUSTOMER','EMAIL','TOTAL'].forEach((h,i)=>ctx.fillText(h,214+[0,110,300,640][i],206));
+  const rows=[['#10492','Amara Okafor','amara.okafor@mail.com','$212.00'],['#10491','Daniel Ruiz','d.ruiz@northwind.io','$89.50'],['#10490','Mei Tanaka','mei.t@studio-t.jp','$1,040.00'],['#10489','Lars Nilsson','lars@nilsson.se','$64.20'],['#10488','Priya Shah','priya.shah@corp.in','$318.75']];
+  rows.forEach((r,i)=>{const y=236+i*56;ctx.fillStyle=dk?'#3B3B41':'#EEEEF2';ctx.fillRect(210,y-20,704,1);ctx.fillStyle=dk?'#E8E8EC':'#1A1A1D';ctx.font='400 14px '+cv('--font');r.forEach((c,j)=>{ctx.font=(j===0?'500 ':'400 ')+'14px '+(j===2?cv('--mono'):cv('--font'));ctx.fillText(c,214+[0,110,300,640][j],y+8)})});
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawObj(o){
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=o.c;ctx.fillStyle=o.c;ctx.lineWidth=o.w;
+  const [x0,y0]=o.p[0],[x1,y1]=o.p[o.p.length-1];
+  switch(o.t){
+    case 'pen':ctx.beginPath();o.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();break;
+    case 'hl':ctx.globalAlpha=.4;ctx.lineWidth=o.w*4;ctx.lineCap='butt';ctx.beginPath();o.p.forEach((q,i)=>i?ctx.lineTo(q[0],y0):ctx.moveTo(q[0],y0));ctx.stroke();break;
+    case 'line':ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();break;
+    case 'arrow':{const a=Math.atan2(y1-y0,x1-x0),h=10+o.w*2.5;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-h*Math.cos(a-.45),y1-h*Math.sin(a-.45));ctx.lineTo(x1-h*Math.cos(a+.45),y1-h*Math.sin(a+.45));ctx.closePath();ctx.fill();break}
+    case 'box':ctx.strokeRect(x0,y0,x1-x0,y1-y0);break;
+    case 'ell':ctx.beginPath();ctx.ellipse((x0+x1)/2,(y0+y1)/2,Math.abs(x1-x0)/2,Math.abs(y1-y0)/2,0,0,7);ctx.stroke();break;
+    case 'text':ctx.font='600 24px '+cv('--font');ctx.textBaseline='top';ctx.fillText(o.s,x0,y0);break;
+    case 'step':{const r=14+o.w;ctx.beginPath();ctx.arc(x0,y0,r,0,7);ctx.fill();ctx.fillStyle=lum(o.c)>.4?'#111':'#fff';ctx.font='600 '+(r*1.1)+'px '+cv('--font');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.n,x0,y0+1);break}
+    case 'pix':{const x=Math.min(x0,x1),y=Math.min(y0,y1),w=Math.abs(x1-x0),h=Math.abs(y1-y0);if(w<2||h<2)break;const b=14;ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const sm=document.createElement('canvas');sm.width=Math.ceil(w/b);sm.height=Math.ceil(h/b);const s=sm.getContext('2d');s.imageSmoothingEnabled=false;s.drawImage(o.snap,x,y,w,h,0,0,sm.width,sm.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(sm,0,0,sm.width,sm.height,x,y,sm.width*b,sm.height*b);break}
+  }
+  ctx.restore();
+}
+function redraw(){base();objs.forEach(drawObj);if(cur)drawObj(cur);sync()}
+function pt(e){const r=cvs.getBoundingClientRect();return [(e.clientX-r.left)*cvs.width/r.width,(e.clientY-r.top)*cvs.height/r.height]}
+function commit(o){objs.push(o);redo=[];redraw()}
+cvs.addEventListener('pointerdown',e=>{
+  const p=pt(e);
+  if(state.tool==='text'){openText(e,p);return}
+  if(state.tool==='step'){commit({t:'step',c:state.color,w:state.sw,p:[p],n:stepN++});return}
+  cvs.setPointerCapture(e.pointerId);
+  cur={t:state.tool,c:state.color,w:state.sw,p:[p,p]};
+  if(cur.t==='pix'){const s=document.createElement('canvas');s.width=cvs.width;s.height=cvs.height;s.getContext('2d').drawImage(cvs,0,0);base();objs.forEach(drawObj);s.getContext('2d').drawImage(cvs,0,0);cur.snap=s}
+});
+cvs.addEventListener('pointermove',e=>{
+  const p=pt(e);$('#st-pos').textContent='x '+Math.round(p[0])+'  y '+Math.round(p[1]);
+  if(!cur)return;
+  if(cur.t==='pen'||cur.t==='hl')cur.p.push(p);else cur.p[1]=p;
+  redraw();
+});
+addEventListener('pointerup',()=>{if(!cur)return;const o=cur;cur=null;const [a,b]=[o.p[0],o.p[o.p.length-1]];if(Math.hypot(b[0]-a[0],b[1]-a[1])>3||o.t==='pen')commit(o);else redraw()});
+function openText(e,p){
+  const i=document.createElement('input');i.className='texti';i.style.left=e.clientX+'px';i.style.top=e.clientY+'px';i.style.color=state.color;i.setAttribute('aria-label','Annotation text');
+  document.body.append(i);i.focus();let done=false;
+  const fin=ok=>{if(done)return;done=true;const v=i.value.trim();i.remove();if(ok&&v)commit({t:'text',c:state.color,w:state.sw,p:[p],s:v})};
+  i.onkeydown=ev=>{if(ev.key==='Enter')fin(true);if(ev.key==='Escape')fin(false)};i.onblur=()=>fin(true);
+}
+
+/* nav highlight */
+const links=$$('nav.side a');
+$$('main section').forEach(s=>new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+s.id))}),{rootMargin:'-20% 0px -70% 0px'}).observe(s));
+
+applyTheme();redraw();
+objs=[{t:'box',c:'#E5484D',w:4,p:[[200,176],[920,300]]},{t:'step',c:'#E5484D',w:4,p:[[200,176]],n:1}];stepN=2;redraw();
+</script>
+</body>
+</html>

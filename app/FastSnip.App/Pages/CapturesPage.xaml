@@ -74,7 +74,7 @@
                 </GridView.GroupStyle>
                 <GridView.ItemTemplate>
                     <DataTemplate x:DataType="s:CaptureItem">
-                        <Grid Width="200" Height="156" CornerRadius="8" BorderThickness="1"
+                        <Grid Width="200" Height="156" CornerRadius="{StaticResource RadiusLg}" BorderThickness="1"
                               BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                               Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                             <Grid.RowDefinitions>
@@ -83,7 +83,7 @@
                             </Grid.RowDefinitions>
                             <Grid Background="{ThemeResource SubtleFillColorSecondaryBrush}">
                                 <Image Source="{x:Bind Thumb, Mode=OneWay}" Stretch="UniformToFill" />
-                                <Border Margin="6" Padding="6,1" CornerRadius="4" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                <Border Margin="6" Padding="6,1" CornerRadius="{StaticResource RadiusSm}" HorizontalAlignment="Left" VerticalAlignment="Top"
                                         Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}">
                                     <TextBlock Text="{x:Bind Kind}" FontFamily="{StaticResource MonoFont}" FontSize="11" />
                                 </Border>

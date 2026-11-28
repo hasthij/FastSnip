@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "docs/design-lab.html"
+        ],
+        "createdAt": "2026-11-28T06:36:57.573Z",
+        "reason": "inspector panel divider in the editor mockup mirrors the real editor's side panel; not an accent bar on a card (assistant judgement, user did not confirm)"
+      }
+    ]
+  }
+}
