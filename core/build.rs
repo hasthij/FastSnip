@@ -9,7 +9,7 @@ fn main() {
     res.set("FileDescription", "FastSnip core")
         .set("ProductName", "FastSnip")
         .set("CompanyName", "Hasthi J")
-        .set("LegalCopyright", "GPL-3.0-or-later")
+        .set("LegalCopyright", "Apache-2.0")
         .set("FileVersion", &v)
         .set("ProductVersion", &v)
         .set_version_info(winresource::VersionInfo::FILEVERSION, packed)

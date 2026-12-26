@@ -214,6 +214,6 @@ cd ..\..; powershell -ExecutionPolicy Bypass -File .\packaging\build.ps1 -Versio
 
 ## License
 
-[GNU GPL v3](LICENSE). Icons from [Lucide](https://lucide.dev) (ISC).
+[Apache License 2.0](LICENSE). Icons from [Lucide](https://lucide.dev) (ISC).
 
 Made by **Hasthi J**.

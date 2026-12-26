@@ -2,7 +2,7 @@
 name = "fastsnip"
 version = "0.1.0"
 edition = "2021"
-license = "GPL-3.0-or-later"
+license = "Apache-2.0"
 description = "FastSnip core: hotkey, frozen-screen overlay, capture, OCR and recording"
 
 [[bin]]
