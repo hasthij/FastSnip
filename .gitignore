@@ -5,3 +5,5 @@ app/**/obj/
 out/
 # Claude context (local only)
 /CLAUDECONTEXT/
+# Impeccable tool config (local only)
+.impeccable/
